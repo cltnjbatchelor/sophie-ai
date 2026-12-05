@@ -67,8 +67,40 @@ class ConversationEngine:
             }
             for conversation in self.conversations.values()
         ]
+        
+    
+    def get_statistics(self):
+
+        total_conversations = len(self.conversations)
+
+        total_messages = 0
+        user_messages = 0
+        assistant_messages = 0
+
+        for conversation in self.conversations.values():
+
+            messages = conversation["messages"]
+
+            total_messages += len(messages)
+
+            for message in messages:
+
+                if message["role"] == "user":
+                    user_messages += 1
+
+                elif message["role"] == "assistant":
+                    assistant_messages += 1
+
+        return {
+            "total_conversations": total_conversations,
+            "total_messages": total_messages,
+            "user_messages": user_messages,
+            "assistant_messages": assistant_messages
+        }
+
 
     def delete_conversation(self, conversation_id):
+
         self.get_conversation(conversation_id)
 
         del self.conversations[conversation_id]
