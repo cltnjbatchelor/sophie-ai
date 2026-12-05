@@ -1,10 +1,11 @@
-
 from fastapi import FastAPI
 from app.core.identity import (
     get_identity,
     greet,
     SOPHIE_VERSION
 )
+
+from app.core.mission import get_mission
 
 app = FastAPI(
     title="Sophie AI",
@@ -35,3 +36,7 @@ def version():
     return {
         "version": SOPHIE_VERSION
     }
+    
+@app.get("/mission")
+def mission():
+    return get_mission()

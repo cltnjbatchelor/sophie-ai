@@ -25,3 +25,15 @@ def greet():
         "Hello! My name is Sophie. "
         "Welcome to our AI universe!"
     )
+    
+def get_mission():
+    return {
+        "mission": "Help manage everyday life",
+        "objectives": [
+            "Coordinate AI assistants",
+            "Manage daily schedules",
+            "Track personal goals",
+            "Assist with programming projects",
+            "Protect user privacy"
+        ]
+    }
