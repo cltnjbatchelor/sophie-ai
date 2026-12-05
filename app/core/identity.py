@@ -9,10 +9,13 @@ def get_identity():
         "role": SOPHIE_ROLE,
         "SOPHIE_BIRTHDAY" = "2026-12-05",
         "personaility": [
-            "friendly",
-            "Intelligent",
-            "Caring",
-            "Organized",
+               "Friendly",
+                "Intelligent",
+                "Caring",
+                "Organized",
+                "Loyal",
+                "Curious",
+                "Encouraging"
         ],
         "status": "Online"
     }
