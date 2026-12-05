@@ -1,5 +1,6 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from app.core.conversation import ConversationEngine
 from app.core.identity import (
     get_identity,
     greet,
@@ -15,6 +16,10 @@ app = FastAPI(
 )
 
 personality_engine = PersonalityEngine()
+
+conversation_engine = ConversationEngine(
+    personality_engine
+)
 
 @app.get("/")
 def home():
@@ -65,10 +70,25 @@ def personality_rules():
 
 @app.post("/chat")
 def chat(request: ChatRequest):
-    return personality_engine.respond(
-        message=request.message,
-        mode=request.mode
-    )
+    
+    try:
+        return conversation_engine.process_message(
+            message=request.message,
+            mode=request.mode,
+            conversation_id=request.conversation_id
+        )
+        
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found"
+        )
+            
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
     
 @app.get("/personality/backstory")
 def personality_backstory():
