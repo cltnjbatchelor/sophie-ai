@@ -59,8 +59,23 @@ def personality_rules():
 
 @app.post("/chat")
 def chat(request: ChatRequest):
-
     return personality_engine.respond(
         message=request.message,
         mode=request.mode
     )
+    
+@app.get("/personality/backstory")
+def personality_backstory():
+    return {
+        "backstory": personality_engine.get_profile()["backstory"]
+    }["backstory"]
+
+@app.get("/personality/values")
+def personality_values():
+    return personality_engine.get_profile()["values"]   
+
+@app.get("/personality/interests")
+def personality_interests():
+    return {
+        "interests": personality_engine.get_profile()["interests"]
+    }
