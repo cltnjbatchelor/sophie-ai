@@ -40,6 +40,12 @@ def version():
         "version": SOPHIE_VERSION
     }
     
+@app.get("/mission")
+def mission():
+    return {
+        "mission": "Help manage everyday life and coordinate the AI universe."
+    }
+    
 @app.get("/personality")
 def personality():
     return personality_engine.get_profile()
