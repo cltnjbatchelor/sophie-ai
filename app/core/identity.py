@@ -1,5 +1,5 @@
 SOPHIE_NAME = "Sophie"
-SOPHIE_VERSION = "0.1.0"
+SOPHIE_VERSION = "0.2.0"
 SOPHIE_ROLE = "Personal AI Assistant"
 
 def get_identity():
