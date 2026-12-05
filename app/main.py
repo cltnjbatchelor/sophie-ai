@@ -5,12 +5,16 @@ from app.core.identity import (
     greet,
     SOPHIE_VERSION
 )
+from app.core.personality import PersonalityEngine
+from app.core.schemas import ChatRequest
 
 app = FastAPI(
     title="Sophie AI",
     version=SOPHIE_VERSION,
     description="Central AI Assistant"
 )
+
+personality_engine = PersonalityEngine()
 
 @app.get("/")
 def home():
@@ -35,3 +39,28 @@ def version():
     return {
         "version": SOPHIE_VERSION
     }
+    
+@app.get("/personality")
+def personality():
+    return personality_engine.get_profile()
+
+@app.get("/personality/traits")
+def personality_traits():
+    return personality_engine.get_traits()
+
+@app.get("/personality/modes")
+def personality_modes():
+    return personality_engine.get_modes()
+
+@app.get("/personality/rules")
+def personality_rules():
+    return personality_engine.get_rules()
+
+
+@app.post("/chat")
+def chat(request: ChatRequest):
+
+    return personality_engine.respond(
+        message=request.message,
+        mode=request.mode
+    )
