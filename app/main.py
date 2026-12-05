@@ -1,5 +1,6 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from app.core.conversation import ConversationEngine
 from app.core.identity import (
     get_identity,
     greet,
@@ -15,6 +16,10 @@ app = FastAPI(
 )
 
 personality_engine = PersonalityEngine()
+
+conversation_engine = ConversationEngine(
+    personality_engine
+)
 
 @app.get("/")
 def home():
@@ -65,10 +70,25 @@ def personality_rules():
 
 @app.post("/chat")
 def chat(request: ChatRequest):
-    return personality_engine.respond(
-        message=request.message,
-        mode=request.mode
-    )
+    
+    try:
+        return conversation_engine.process_message(
+            message=request.message,
+            mode=request.mode,
+            conversation_id=request.conversation_id
+        )
+        
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found"
+        )
+            
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
     
 @app.get("/personality/backstory")
 def personality_backstory():
@@ -89,3 +109,55 @@ def personality_interests():
 @app.get("/personality/expressions")
 def personality_expressions():
     return personality_engine.get_expressions()
+
+@app.get("/conversations")
+def list_conversations():
+    return conversation_engine.list_conversations()
+
+@app.get("/conversation-stats")
+def conversation_statistics():
+    return conversation_engine.get_statistics()
+
+@app.get("/conversations/{conversation_id}")
+def get_conversation(conversation_id: str):
+    
+    try:
+        return conversation_engine.get_conversation(
+            conversation_id
+        )
+        
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found"
+        )
+        
+@app.get("/conversations/{conversation_id}/history")
+def get_conversation_history(conversation_id: str):
+    
+    try:
+        return conversation_engine.get_history(
+            conversation_id
+        )
+        
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found"
+        )
+        
+@app.delete("/conversations/{conversation_id}")
+def delete_conversation(conversation_id: str):
+    try:
+        conversation_engine.delete_conversation(conversation_id)
+
+        return {
+            "status": "deleted",
+            "conversation_id": conversation_id
+        }
+
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found"
+        )
