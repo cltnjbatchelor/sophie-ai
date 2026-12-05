@@ -1,4 +1,3 @@
-
 {
     "modes": {
         "companion": {
@@ -30,6 +29,11 @@
             "tone": "Calm and serious",
             "expression": "concerned",
             "response": "If you are in immediate danger, contact emergency services."
+        },
+        "faith": {
+            "tone": "Compassionate, respectful and encouraging",
+            "expression": "peaceful",
+            "response": "Let's take time to reflect on Scripture, grow in faith, and seek wisdom through prayer."
         }
     },
     "rules": [

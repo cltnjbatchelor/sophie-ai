@@ -9,12 +9,13 @@ class ChatRequest(BaseModel):
     )
     
     mode: Optional[
-        Literal[
-            "companion",
-            "professional",
-            "teacher",
-            "motivational",
-            "focus",
-            "emergency"
-        ]
-    ] = None
+    Literal[
+        "companion",
+        "professional",
+        "teacher",
+        "motivational",
+        "focus",
+        "emergency",
+        "faith"
+    ]
+] = None
