@@ -109,3 +109,54 @@ def personality_interests():
 @app.get("/personality/expressions")
 def personality_expressions():
     return personality_engine.get_expressions()
+
+@app.get("/conversations")
+def list_conversations():
+    return conversation_engine.list_conversations()
+
+@app.get("/conversations/{conversation_id}")
+def get_conversation(conversation_id: str):
+    
+    try:
+        return conversation_engine.get_conversation(
+            conversation_id
+        )
+        
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found"
+        )
+        
+@app.get("/conversations/{conversation_id}/history")
+def get_conversation_history(conversation_id: str):
+    
+    try:
+        return conversation_engine.get_history(
+            conversation_id
+        )
+        
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found"
+        )
+        
+@app.delete("/conversations/{conversation_id}")
+def delete_conversation(conversation_id: str):
+    
+    try:
+        conversation_engine.delete_conversation(
+            conversation_id
+        )
+        
+        return {
+            "status": "deleted",
+            "conversation_id": conversation_id
+        }
+        
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found"
+        )
