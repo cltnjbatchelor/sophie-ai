@@ -105,11 +105,18 @@ class ConversationEngine:
 
         del self.conversations[conversation_id]
 
-    def process_message(self, message, mode=None, conversation_id=None):
+    
+    def process_message(
+        self,
+        message,
+        mode=None,
+        conversation_id=None
+    ):
+
         normalized_message = self.normalize_message(message)
 
         if not normalized_message:
-            raise ValueError("Message cannot be empty.")
+            raise ValueError("Message cannot be empty")
 
         if conversation_id is None:
             conversation_id = self.create_conversation()
@@ -121,30 +128,93 @@ class ConversationEngine:
 
         previous_context = self.get_context(conversation_id)
 
-        result = self.personality_engine.respond(message=normalized_message, mode=mode)
+        result = self.personality_engine.respond(
+            message=normalized_message,
+            mode=mode
+        )
 
-        if normalized_message.lower().rstrip("?!.,") in [
+        question = normalized_message.lower().rstrip("?!.,").strip()
+
+        # Recall the user's previous message
+        if question in [
             "what did i just say",
-            "what was my last message",
+            "what was my last message"
         ]:
-            preveious_user_message = [
-                item["content"] for item in previous_context if item["role"] == "user"
+
+            previous_user_messages = [
+                item["content"]
+                for item in previous_context
+                if item["role"] == "user"
             ]
 
-            if preveious_user_message:
+            if previous_user_messages:
                 result["response"] = (
-                    "Your previous message was: " + preveious_user_message[-1]
+                    "Your previous message was: "
+                    + previous_user_messages[-1]
                 )
+
             else:
-                result["response"] = "There is no previous user message."
+                result["response"] = (
+                    "There is no previous user message."
+                )
 
-        self.add_message(conversation_id, "user", normalized_message)
+        # Count previous messages
+        elif question == "how many messages have we exchanged":
 
-        self.add_message(conversation_id, "assistant", result["response"])
+            message_count = len(
+                self.get_history(conversation_id)
+            )
+
+            result["response"] = (
+                f"We have exchanged {message_count} messages "
+                "before your current question."
+            )
+
+        # Retrieve the current conversation ID
+        elif question == "what is our conversation id":
+
+            result["response"] = (
+                f"Our conversation ID is: {conversation_id}"
+            )
+
+        # Recall Sophie's previous response
+        elif question == "what was your last response":
+
+            previous_assistant_messages = [
+                item["content"]
+                for item in previous_context
+                if item["role"] == "assistant"
+            ]
+
+            if previous_assistant_messages:
+                result["response"] = (
+                    "My previous response was: "
+                    + previous_assistant_messages[-1]
+                )
+
+            else:
+                result["response"] = (
+                    "I have not responded in this conversation yet."
+                )
+
+        self.add_message(
+            conversation_id,
+            "user",
+            normalized_message
+        )
+
+        self.add_message(
+            conversation_id,
+            "assistant",
+            result["response"]
+        )
 
         result["conversation_id"] = conversation_id
-
         result["context"] = self.get_context(conversation_id)
-        result["message_count"] = len(self.get_history(conversation_id))
+
+        result["message_count"] = len(
+            self.get_history(conversation_id)
+        )
 
         return result
+
