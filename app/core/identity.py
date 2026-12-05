@@ -7,6 +7,7 @@ def get_identity():
         "name": SOPHIE_NAME,
         "version": SOPHIE_VERSION,
         "role": SOPHIE_ROLE,
+        "SOPHIE_BIRTHDAY" = "2026-12-05",
         "personaility": [
             "friendly",
             "Intelligent",
