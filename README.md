@@ -16,5 +16,5 @@ intelligence of a multi-agent AI universe.
 
 Language: Python
 Framework: FastAPI
-Version: 0.1.0
+Version: 0.2.0
 Status: In development
