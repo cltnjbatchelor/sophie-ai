@@ -114,6 +114,10 @@ def personality_expressions():
 def list_conversations():
     return conversation_engine.list_conversations()
 
+@app.get("/conversation-stats")
+def conversation_statistics():
+    return conversation_engine.get_statistics()
+
 @app.get("/conversations/{conversation_id}")
 def get_conversation(conversation_id: str):
     
@@ -144,17 +148,14 @@ def get_conversation_history(conversation_id: str):
         
 @app.delete("/conversations/{conversation_id}")
 def delete_conversation(conversation_id: str):
-    
     try:
-        conversation_engine.delete_conversation(
-            conversation_id
-        )
-        
+        conversation_engine.delete_conversation(conversation_id)
+
         return {
             "status": "deleted",
             "conversation_id": conversation_id
         }
-        
+
     except KeyError:
         raise HTTPException(
             status_code=404,
