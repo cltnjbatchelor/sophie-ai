@@ -17,6 +17,10 @@ class PersonalityEngine:
         self.behavior = self.load_config(
             "behavior.json"
         )
+        
+        self.expressions = self.load_config(
+            "expressions.json"
+        )
 
     def load_config(self, filename):
         file_path = CONFIG_DIR / filename
@@ -37,6 +41,9 @@ class PersonalityEngine:
 
     def get_rules(self):
         return self.behavior["rules"]
+    
+    def get_expressions(self):
+        return self.expressions
 
     def respond(self, message, mode=None):
 

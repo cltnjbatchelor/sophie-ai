@@ -1,0 +1,33 @@
+
+{
+    "happy": {
+        "animation": "smile",
+        "intensity": 0.8,
+        "duration": 3
+    },
+    "curious": {
+        "animation": "head_tilt",
+        "intensity": 0.6,
+        "duration": 2
+    },
+    "concerned": {
+        "animation": "serious_expression",
+        "intensity": 0.7,
+        "duration": 3
+    },
+    "excited": {
+        "animation": "bright_smile",
+        "intensity": 1.0,
+        "duration": 4
+    },
+    "focused": {
+        "animation": "attentive_gaze",
+        "intensity": 0.8,
+        "duration": 3
+    },
+    "peaceful": {
+        "animation": "relaxed_smile",
+        "intensity": 0.5,
+        "duration": 4
+    }
+}

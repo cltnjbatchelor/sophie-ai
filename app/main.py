@@ -79,3 +79,7 @@ def personality_interests():
     return {
         "interests": personality_engine.get_profile()["interests"]
     }
+    
+@app.get("/personality/expressions")
+def personality_expressions():
+    return personality_engine.get_expressions()
