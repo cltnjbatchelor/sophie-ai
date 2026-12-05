@@ -15,3 +15,9 @@ def get_identity():
         ],
         "status": "Online"
     }
+
+def greet():
+    return (
+        "Hello! My name is Sophie. "
+        "Welcome to our AI universe!"
+    )
