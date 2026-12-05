@@ -103,9 +103,9 @@ class ConversationEngine:
             mode=mode
         )
         
-        if normalized_message.lower() in [
-            "what did i just say?"
-            "what was my last message?"
+        if normalized_message.lower().rstrip("?!.,") in [
+            "what did i just say",
+            "what was my last message"
         ]:
             preveious_user_message = [
                 item["content"] 
