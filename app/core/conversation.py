@@ -1,3 +1,4 @@
+
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -8,11 +9,23 @@ class ConversationEngine:
         self.personality_engine = personality_engine
         self.conversations = {}
 
+    # ----------------------------------------
+    # Timestamp Management
+    # ----------------------------------------
+
     def get_timestamp(self):
         return datetime.now(timezone.utc).isoformat()
 
+    # ----------------------------------------
+    # Message Normalization
+    # ----------------------------------------
+
     def normalize_message(self, message):
         return " ".join(message.split())
+
+    # ----------------------------------------
+    # Create Conversation
+    # ----------------------------------------
 
     def create_conversation(self):
         conversation_id = str(uuid4())
@@ -21,16 +34,24 @@ class ConversationEngine:
             "id": conversation_id,
             "title": "New Conversation",
             "created_at": self.get_timestamp(),
-            "messages": [],
+            "messages": []
         }
 
         return conversation_id
+
+    # ----------------------------------------
+    # Retrieve Conversation
+    # ----------------------------------------
 
     def get_conversation(self, conversation_id):
         if conversation_id not in self.conversations:
             raise KeyError(conversation_id)
 
         return self.conversations[conversation_id]
+
+    # ----------------------------------------
+    # Add Message
+    # ----------------------------------------
 
     def add_message(self, conversation_id, role, content):
         conversation = self.get_conversation(conversation_id)
@@ -39,23 +60,34 @@ class ConversationEngine:
             "id": str(uuid4()),
             "role": role,
             "content": content,
-            "timestamp": self.get_timestamp(),
+            "timestamp": self.get_timestamp()
         }
 
         conversation["messages"].append(message)
 
         return message
 
+    # ----------------------------------------
+    # Conversation History
+    # ----------------------------------------
+
     def get_history(self, conversation_id):
         conversation = self.get_conversation(conversation_id)
 
         return conversation["messages"]
+
+    # ----------------------------------------
+    # Contextual Memory
+    # ----------------------------------------
 
     def get_context(self, conversation_id, limit=6):
         history = self.get_history(conversation_id)
 
         return history[-limit:]
 
+    # ----------------------------------------
+    # List Conversations
+    # ----------------------------------------
 
     def list_conversations(self):
         return [
@@ -63,22 +95,22 @@ class ConversationEngine:
                 "id": conversation["id"],
                 "title": conversation["title"],
                 "created_at": conversation["created_at"],
-                "message_count": len(conversation["messages"]),
+                "message_count": len(conversation["messages"])
             }
             for conversation in self.conversations.values()
         ]
-        
-    
+
+    # ----------------------------------------
+    # Conversation Statistics
+    # ----------------------------------------
+
     def get_statistics(self):
-
         total_conversations = len(self.conversations)
-
         total_messages = 0
         user_messages = 0
         assistant_messages = 0
 
         for conversation in self.conversations.values():
-
             messages = conversation["messages"]
 
             total_messages += len(messages)
@@ -98,14 +130,19 @@ class ConversationEngine:
             "assistant_messages": assistant_messages
         }
 
+    # ----------------------------------------
+    # Delete Conversation
+    # ----------------------------------------
 
     def delete_conversation(self, conversation_id):
-
         self.get_conversation(conversation_id)
 
         del self.conversations[conversation_id]
 
-    
+    # ----------------------------------------
+    # Process Incoming Messages
+    # ----------------------------------------
+
     def process_message(
         self,
         message,
@@ -113,29 +150,53 @@ class ConversationEngine:
         conversation_id=None
     ):
 
+        # Normalize the incoming message.
+
         normalized_message = self.normalize_message(message)
+
+        # Reject empty messages.
 
         if not normalized_message:
             raise ValueError("Message cannot be empty")
 
+        # Create a conversation if one does not exist.
+
         if conversation_id is None:
             conversation_id = self.create_conversation()
 
+        # Retrieve the active conversation.
+
         conversation = self.get_conversation(conversation_id)
+
+        # Generate an automatic conversation title.
 
         if not conversation["messages"]:
             conversation["title"] = normalized_message[:40]
 
+        # Retrieve context BEFORE storing the current message.
+
         previous_context = self.get_context(conversation_id)
+
+        # Generate Sophie's default personality response.
 
         result = self.personality_engine.respond(
             message=normalized_message,
             mode=mode
         )
 
-        question = normalized_message.lower().rstrip("?!.,").strip()
+        # Normalize the question for contextual recognition.
 
-        # Recall the user's previous message
+        question = (
+            normalized_message
+            .lower()
+            .rstrip("?!.,")
+            .strip()
+        )
+
+        # ------------------------------------
+        # Recall Previous User Message
+        # ------------------------------------
+
         if question in [
             "what did i just say",
             "what was my last message"
@@ -158,7 +219,10 @@ class ConversationEngine:
                     "There is no previous user message."
                 )
 
-        # Count previous messages
+        # ------------------------------------
+        # Count Conversation Messages
+        # ------------------------------------
+
         elif question == "how many messages have we exchanged":
 
             message_count = len(
@@ -170,14 +234,20 @@ class ConversationEngine:
                 "before your current question."
             )
 
-        # Retrieve the current conversation ID
+        # ------------------------------------
+        # Recall Conversation ID
+        # ------------------------------------
+
         elif question == "what is our conversation id":
 
             result["response"] = (
                 f"Our conversation ID is: {conversation_id}"
             )
 
-        # Recall Sophie's previous response
+        # ------------------------------------
+        # Recall Previous Assistant Response
+        # ------------------------------------
+
         elif question == "what was your last response":
 
             previous_assistant_messages = [
@@ -187,15 +257,21 @@ class ConversationEngine:
             ]
 
             if previous_assistant_messages:
+
                 result["response"] = (
                     "My previous response was: "
                     + previous_assistant_messages[-1]
                 )
 
             else:
+
                 result["response"] = (
                     "I have not responded in this conversation yet."
                 )
+
+        # ------------------------------------
+        # Store User Message
+        # ------------------------------------
 
         self.add_message(
             conversation_id,
@@ -203,18 +279,28 @@ class ConversationEngine:
             normalized_message
         )
 
+        # ------------------------------------
+        # Store Sophie Response
+        # ------------------------------------
+
         self.add_message(
             conversation_id,
             "assistant",
             result["response"]
         )
 
+        # ------------------------------------
+        # Build Final API Response
+        # ------------------------------------
+
         result["conversation_id"] = conversation_id
-        result["context"] = self.get_context(conversation_id)
+
+        result["context"] = self.get_context(
+            conversation_id
+        )
 
         result["message_count"] = len(
             self.get_history(conversation_id)
         )
 
         return result
-
